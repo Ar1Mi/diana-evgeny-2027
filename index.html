@@ -80,9 +80,11 @@ button{font:inherit;cursor:pointer}
 .field{min-height:46px;padding:0 14px;border:1px solid #3E5478;border-radius:12px;background:#1C2C4A;color:#fff;font:inherit;font-size:15px;width:100%}
 .field::placeholder{color:#8797B2}
 .person{display:flex;flex-direction:column;gap:8px;padding-top:14px;border-top:1px dashed #3E5478}
+.trap{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+.btn-light:disabled{opacity:.7;cursor:wait}
 .err{margin:0;min-height:22px;font-size:14px;color:#F2A3A3}
 .btn-light{min-height:54px;border:0;border-radius:999px;background:#fff;color:#13213A;font-family:Unbounded,sans-serif;font-weight:700;font-size:15px;width:100%}
-.stamp{display:inline-block;padding:10px 18px;border:3px solid #8FE3B0;border-radius:10px;color:#8FE3B0;font-family:Unbounded,sans-serif;font-weight:700;font-size:20px;animation:stamp .45s ease-out both}
+.stamp{display:inline-block;padding:10px 18px;border:3px solid #8FE3B0;border-radius:10px;color:#8FE3B0;font-family:Unbounded,sans-serif;font-weight:700;font-size:clamp(14px,4.6vw,20px);white-space:nowrap;animation:stamp .45s ease-out both}
 
 @keyframes stamp{from{opacity:0;transform:scale(1.6) rotate(-14deg)}to{opacity:1;transform:scale(1) rotate(-8deg)}}
 @keyframes fly{0%,100%{transform:translateX(-6px)}50%{transform:translateX(6px)}}
@@ -211,6 +213,8 @@ button{font:inherit;cursor:pointer}
     <h2 class="uf" style="margin:0;font-size:20px">Пожелания к перелёту</h2>
     <p style="margin:0;font-size:14px;color:#B8C4D8">Три вопроса, чтобы мы всё подготовили. Ответьте, пожалуйста, <b style="color:#fff">до 1 марта</b>.</p>
     <form id="survey" novalidate style="display:flex;flex-direction:column;gap:18px">
+      <label class="q" id="name-wrap" hidden><span>Имя и фамилия</span><input class="field" id="guest-name" type="text" maxlength="80" autocomplete="name"></label>
+      <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="q"><span id="sleep-q"></span><div class="opts" id="sleep" aria-labelledby="sleep-q"></div></div>
       <div class="q"><span id="transfer-q"></span><div class="opts" id="transfer" aria-labelledby="transfer-q"></div></div>
       <div id="drinks" style="display:flex;flex-direction:column;gap:14px"></div>
@@ -229,6 +233,8 @@ button{font:inherit;cursor:pointer}
 
 <script>
 (function () {
+  // Адрес веб-приложения Google Apps Script (см. apps-script/Code.gs)
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbzIL1KGmjqM2Cpn4sWjaiSR69dEbyOexIO9dvj2gqH4KxSow3a5zNvDW4ZqDYrdp29F/exec';
   var params = new URLSearchParams(location.search);
   var guest = (params.get('guest') || '').trim();
   // Билет на нескольких человек: ?guest=Анна,Павел
@@ -293,6 +299,11 @@ button{font:inherit;cursor:pointer}
       .concat([{ value: 'none', label: none, exclusive: true }]);
   }
 
+  if (!names.length) {
+    $('name-wrap').hidden = false;
+    $('guest-name').addEventListener('input', function () { $('survey-err').textContent = ''; });
+  }
+
   var getSleep, getTransfer;
   if (multi) {
     $('sleep-q').textContent = 'Кому нужно спальное место?';
@@ -332,20 +343,43 @@ button{font:inherit;cursor:pointer}
 
   $('survey').addEventListener('submit', function (e) {
     e.preventDefault();
+    var form = this;
+    var button = form.querySelector('button[type="submit"]');
     var answers = {
-      guests: names,
+      guests: names.length ? names : [$('guest-name').value.trim()],
       sleep: getSleep(),
       transfer: getTransfer(),
-      drinks: drinkForms.map(function (f) { return { name: f.name, picked: f.get(), other: f.other.value.trim() }; })
+      drinks: drinkForms.map(function (f) { return { name: f.name, picked: f.get(), other: f.other.value.trim() }; }),
+      website: form.website.value
     };
     var missingDrink = answers.drinks.filter(function (d) { return !d.picked.length && !d.other; })[0];
-    var err = !answers.sleep.length ? 'Ответьте про спальное место.'
+    var err = !answers.guests[0] ? 'Напишите, пожалуйста, имя и фамилию.'
+      : !answers.sleep.length ? 'Ответьте про спальное место.'
       : !answers.transfer.length ? 'Ответьте про трансфер.'
       : missingDrink ? 'Выберите напитки' + (multi ? ' для: ' + missingDrink.name : '') + ' или напишите свой вариант.'
+      : !ENDPOINT ? 'Анкета пока не подключена. Напишите, пожалуйста, пилотам.'
       : '';
     if (err) { $('survey-err').textContent = err; return; }
-    // TODO: отправка answers (серверная часть пока не подключена)
-    this.hidden = true; $('done').hidden = false;
+
+    button.disabled = true;
+    button.textContent = 'Отправляем…';
+    fetch(ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(answers)
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res || !res.ok) throw new Error(res && res.error);
+        form.hidden = true; $('done').hidden = false;
+      })
+      .catch(function () {
+        $('survey-err').textContent = 'Не получилось отправить. Проверьте интернет и попробуйте ещё раз.';
+      })
+      .then(function () {
+        button.disabled = false;
+        button.textContent = 'Завершить регистрацию';
+      });
   });
 })();
 </script>
