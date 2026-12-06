@@ -56,8 +56,9 @@ function doPost(e) {
   }
 }
 
+/** Диагностика: номер версии и проверка, что русские буквы в коде не испорчены. */
 function doGet() {
-  return json_({ ok: true, service: 'wedding-survey' });
+  return json_({ ok: true, service: 'wedding-survey', version: 3, encoding: DRINKS[2] === 'Игристое' ? 'ok' : 'broken' });
 }
 
 function buildRows_(data) {
