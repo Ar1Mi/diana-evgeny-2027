@@ -29,10 +29,7 @@ button{font:inherit;cursor:pointer}
 .link{font-weight:700;min-height:44px;display:inline-flex;align-items:center}
 
 /* offer */
-.offer{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;gap:12px;padding:10px 14px 12px}
-.top{display:flex;justify-content:space-between;align-items:center;padding:2px 2px 0}
-.logo{width:40px;height:40px;border-radius:12px;background:#13213A;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px}
-.hot{padding:6px 12px;border-radius:999px;background:#C2410C;color:#fff;font-size:12px;font-weight:800;letter-spacing:.04em}
+.offer{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;gap:12px;padding:14px 14px 12px}
 .photo{position:relative;flex:1 1 auto;min-height:150px;border-radius:24px;overflow:hidden;background:#B9C8D8}
 .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%}
 .chip{position:absolute;top:14px;left:14px;padding:6px 12px;border-radius:999px;background:#fff;color:#13213A;font-size:13px;font-weight:700}
@@ -62,15 +59,28 @@ button{font:inherit;cursor:pointer}
 .row{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding-bottom:12px;border-bottom:1px dashed #C5D0DF}
 .row:last-child{border-bottom:0;padding-bottom:0}
 .row b{font-family:'JetBrains Mono',monospace;color:#1F5FBF}
-.swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.row small{display:block;font-size:14px;line-height:1.4;color:#5A6B87}
+.arrive{display:flex;align-items:baseline;gap:12px}
+.swatches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}
 .swatches div{display:flex;flex-direction:column;gap:6px}
-.swatches span{height:52px;border-radius:12px}
-.q{display:flex;flex-direction:column;gap:6px}
+.swatches span{height:48px;border-radius:12px;border:1px solid rgba(19,33,58,.08)}
+.pilots{margin:6px 0 0;text-align:center;font-size:13px;line-height:2;color:#5A6B87}
+.pilots a{color:#3E5478;white-space:nowrap;padding:8px 0}
+
+/* survey */
+.q{display:flex;flex-direction:column;gap:8px}
 .q>span{font-size:14px;color:#B8C4D8}
+.q>span b{color:#fff;font-weight:700}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.opt{min-height:46px;border-radius:12px;border:1px solid #3E5478;background:transparent;color:#fff;font-size:14px}
+.opts.wrap{display:flex;flex-wrap:wrap}
+.opts.wrap .opt{padding:0 14px}
+.opt{min-height:44px;border-radius:12px;border:1px solid #3E5478;background:transparent;color:#fff;font-size:14px;overflow-wrap:anywhere}
 .opt[aria-pressed="true"]{background:#fff;color:#13213A}
-.field{min-height:48px;padding:0 14px;border:1px solid #3E5478;border-radius:12px;background:#1C2C4A;color:#fff;font:inherit;width:100%}
+.opt:focus-visible,.field:focus-visible,.btn-light:focus-visible{outline:2px solid #8FE3B0;outline-offset:2px}
+.field{min-height:46px;padding:0 14px;border:1px solid #3E5478;border-radius:12px;background:#1C2C4A;color:#fff;font:inherit;font-size:15px;width:100%}
+.field::placeholder{color:#8797B2}
+.person{display:flex;flex-direction:column;gap:8px;padding-top:14px;border-top:1px dashed #3E5478}
+.err{margin:0;min-height:22px;font-size:14px;color:#F2A3A3}
 .btn-light{min-height:54px;border:0;border-radius:999px;background:#fff;color:#13213A;font-family:Unbounded,sans-serif;font-weight:700;font-size:15px;width:100%}
 .stamp{display:inline-block;padding:10px 18px;border:3px solid #8FE3B0;border-radius:10px;color:#8FE3B0;font-family:Unbounded,sans-serif;font-weight:700;font-size:20px;animation:stamp .45s ease-out both}
 
@@ -87,14 +97,6 @@ button{font:inherit;cursor:pointer}
 
 <!-- ЭКРАН 1: ОФЕРТА -->
 <main id="offer" class="offer">
-  <header class="top">
-    <div style="display:flex;align-items:center;gap:10px">
-      <span class="logo uf" aria-hidden="true">Е&amp;Д</span>
-      <div style="display:flex;flex-direction:column;line-height:1.2"><span style="font-weight:800">Е&amp;Д Travel</span><span style="font-size:12px;color:#3E5478">свадебные туры</span></div>
-    </div>
-    <span class="hot">ГОРЯЩИЙ ТУР</span>
-  </header>
-
   <div class="photo">
     <img src="couple.jpg" alt="Евгений и Диана">
     <span class="chip">31.07.2027 · 1 день</span>
@@ -107,15 +109,15 @@ button{font:inherit;cursor:pointer}
   </section>
 
   <div class="price">
-    <span class="uf" style="font-size:22px;line-height:1">0 BYN</span>
-    <span style="font-size:14px;color:#B8C4D8;text-decoration:line-through">бесценно</span>
+    <span class="uf" style="font-size:22px;line-height:1">бесценно</span>
+    <span style="font-size:14px;color:#B8C4D8;text-decoration:line-through">0 BYN</span>
     <span style="margin-left:auto;padding:4px 10px;border-radius:999px;background:#1E8A4C;font-size:12px;font-weight:700">всё включено</span>
   </div>
 
   <section style="display:flex;flex-direction:column;gap:8px">
     <button type="button" class="btn-main" id="accept">Принять оферту</button>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-      <span style="font-size:12px;color:#5A6B87">Действует до [дата]</span>
+      <span style="font-size:12px;color:#5A6B87">Действует до 1 марта 2027</span>
       <button type="button" class="btn-link" id="decline">Отказаться от тура</button>
     </div>
   </section>
@@ -124,7 +126,7 @@ button{font:inherit;cursor:pointer}
 <!-- ЭКРАН: ОТКАЗ -->
 <main id="declined" hidden style="min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:40px 24px;text-align:center;animation:rise .5s ease-out both">
   <h1 class="uf" style="margin:0;font-size:26px">Очень жаль!</h1>
-  <p style="margin:0">Спасибо, что ответили. Если планы изменятся — место за вами до [дата].</p>
+  <p style="margin:0">Спасибо, что ответили. Если планы изменятся, место за вами до 1 марта.</p>
   <button type="button" id="back" style="min-height:52px;padding:0 24px;border:1.5px solid #13213A;border-radius:999px;background:transparent;color:#13213A;font-weight:700">Вернуться к оферте</button>
 </main>
 
@@ -144,12 +146,12 @@ button{font:inherit;cursor:pointer}
         <div style="text-align:right"><div class="lbl">Куда</div><div class="code">IVA</div><div class="lbl">Ива Парк</div></div>
       </div>
       <div class="grid2">
-        <div class="span2"><div class="lbl">Пассажир</div><div style="font-weight:700;text-transform:uppercase" id="passenger">Имя Гостя</div></div>
+        <div class="span2"><div class="lbl" id="passenger-lbl">Пассажир</div><div style="font-weight:700;text-transform:uppercase;overflow-wrap:anywhere" id="passenger">Имя Гостя</div></div>
         <div class="span2"><div class="lbl">Пилоты</div><div style="font-weight:700">Евгений &amp; Диана</div></div>
         <div><div class="lbl">Дата</div><div style="font-weight:700">31 ИЮЛ 2027</div></div>
-        <div><div class="lbl">Посадка</div><div style="font-weight:700">16:00</div></div>
-        <div><div class="lbl">Выход</div><div style="font-weight:700">Усадьба «Ива Парк»</div></div>
         <div><div class="lbl">Место</div><div style="font-weight:700">Рядом с нами</div></div>
+        <div><div class="lbl">Вылет</div><div style="font-weight:700">15:30</div></div>
+        <div><div class="lbl">Прибытие</div><div style="font-weight:700">16:00</div></div>
       </div>
     </div>
     <div class="perf" aria-hidden="true"><span style="left:-12px"></span><span style="right:-12px"></span><i></i></div>
@@ -172,51 +174,55 @@ button{font:inherit;cursor:pointer}
   </section>
 
   <section class="card">
-    <h2>План полёта</h2>
-    <div class="row"><b>16:00</b><span>Сбор гостей</span></div>
-    <div class="row"><b>16:30</b><span>Приветственный фуршет</span></div>
-    <div class="row"><b>17:30</b><span>Церемония бракосочетания и дарение</span></div>
-    <div class="row"><b>20:00</b><span>Первый танец</span></div>
-    <div class="row"><b>21:00</b><span>Праздничный торт</span></div>
+    <h2>Аэропорт прибытия</h2>
+    <div class="arrive"><span class="lbl mono">Прибытие</span><span class="uf" style="font-size:26px;color:#1F5FBF">16:00</span></div>
+    <p><b>Усадьба «Ива Парк»</b>, д. Коптевка</p>
+    <p style="font-size:14px" class="muted">Праздник проходит в шатре: он стоит левее обоих озёр.</p>
+    <a class="link" target="_blank" rel="noopener" href="https://yandex.by/maps/org/iva_park/193288579933/">Открыть на карте →</a>
   </section>
 
   <section class="card">
-    <h2>Аэропорт прибытия</h2>
-    <p><b>Усадьба «Ива Парк»</b>, д. Коптевка</p>
-    <a class="link" target="_blank" rel="noopener" href="https://yandex.ru/maps/?text=%D0%A3%D1%81%D0%B0%D0%B4%D1%8C%D0%B1%D0%B0%20%D0%98%D0%B2%D0%B0%20%D0%9F%D0%B0%D1%80%D0%BA%20%D0%9A%D0%BE%D0%BF%D1%82%D0%B5%D0%B2%D0%BA%D0%B0">Открыть на карте →</a>
+    <h2>План полёта</h2>
+    <div class="row"><b>16:00</b><span>Приветственный фуршет<small>Комплимент от авиакомпании</small></span></div>
+    <div class="row"><b>16:30</b><span>Церемония бракосочетания и дарение</span></div>
+    <div class="row"><b>21:30</b><span>Праздничный торт</span></div>
+    <div class="row"><b>23:00</b><span>Завершение полёта<small>Официальная часть окончена. Для желающих — стыковочный рейс в соседний домик, праздник продолжается.</small></span></div>
   </section>
 
   <section class="card">
     <h2>Багаж: дресс-код</h2>
-    <p>Бургунди, глубокий винный, тёплый бежевый и шампань.</p>
+    <p>Бургунди, глубокий винный, шоколадный, тёплый бежевый и шампань.</p>
     <div class="swatches">
       <div><span style="background:#7A1F35"></span><small class="muted">бургунди</small></div>
       <div><span style="background:#4E1424"></span><small class="muted">винный</small></div>
-      <div><span style="background:#CDB394"></span><small class="muted">бежевый</small></div>
-      <div><span style="background:#EEDDBE"></span><small class="muted">шампань</small></div>
+      <div><span style="background:#4A2C20"></span><small class="muted">шоколадный</small></div>
+      <div><span style="background:#C4A886"></span><small class="muted">бежевый</small></div>
+      <div><span style="background:#E2C690"></span><small class="muted">шампань</small></div>
     </div>
   </section>
 
   <section class="card">
     <h2>Правила на борту</h2>
-    <div style="display:flex;gap:12px"><b class="mono" style="color:#1F5FBF">01</b><span>Вместо цветов — ваши улыбки и объятия.</span></div>
+    <div style="display:flex;gap:12px"><b class="mono" style="color:#1F5FBF">01</b><span>Вместо цветов привезите бутылку с запиской, на какой праздник её открыть. Подойдёт и любой подарок, который не завянет к утру.</span></div>
     <div style="display:flex;gap:12px"><b class="mono" style="color:#1F5FBF">02</b><span>Рейс для взрослой компании: ждём гостей от 12 лет.</span></div>
   </section>
 
   <section class="dark" style="padding:26px 22px;display:flex;flex-direction:column;gap:16px">
     <h2 class="uf" style="margin:0;font-size:20px">Пожелания к перелёту</h2>
-    <p style="margin:0;font-size:14px;color:#B8C4D8">Три вопроса, чтобы мы всё подготовили</p>
-    <form id="survey" style="display:flex;flex-direction:column;gap:16px">
-      <div class="q"><span>Нужно спальное место?</span><div class="opts" data-q="sleep"><button type="button" class="opt" data-v="yes" aria-pressed="false">Да</button><button type="button" class="opt" data-v="no" aria-pressed="false">Нет</button></div></div>
-      <div class="q"><span>Поедете трансфером?</span><div class="opts" data-q="transfer"><button type="button" class="opt" data-v="yes" aria-pressed="false">Да</button><button type="button" class="opt" data-v="no" aria-pressed="false">Доберусь сам</button></div></div>
-      <div class="q"><span>Напитки на борту</span><div class="opts" data-q="drink"><button type="button" class="opt" data-v="wine" aria-pressed="false">Вино</button><button type="button" class="opt" data-v="sparkling" aria-pressed="false">Игристое</button><button type="button" class="opt" data-v="strong" aria-pressed="false">Крепкое</button><button type="button" class="opt" data-v="none" aria-pressed="false">Без алкоголя</button></div>
-        <label style="display:flex;flex-direction:column;gap:6px;font-size:14px;color:#B8C4D8;margin-top:4px">Свой вариант<input class="field" type="text" name="drinkOther" placeholder="Например, апероль"></label></div>
+    <p style="margin:0;font-size:14px;color:#B8C4D8">Три вопроса, чтобы мы всё подготовили. Ответьте, пожалуйста, <b style="color:#fff">до 1 марта</b>.</p>
+    <form id="survey" novalidate style="display:flex;flex-direction:column;gap:18px">
+      <div class="q"><span id="sleep-q"></span><div class="opts" id="sleep" aria-labelledby="sleep-q"></div></div>
+      <div class="q"><span id="transfer-q"></span><div class="opts" id="transfer" aria-labelledby="transfer-q"></div></div>
+      <div id="drinks" style="display:flex;flex-direction:column;gap:14px"></div>
+      <p class="err" id="survey-err" role="alert"></p>
       <button type="submit" class="btn-light">Завершить регистрацию</button>
     </form>
     <div id="done" hidden style="display:flex;justify-content:center;padding:18px 0"><span class="stamp">ЗАРЕГИСТРИРОВАН ✓</span></div>
   </section>
 
-  <p style="margin:0;text-align:center;font-size:14px;color:#3E5478">Вопросы — диспетчеру: [Имя], <a href="tel:+375000000000">[телефон]</a></p>
+  <p class="pilots">Связь с пилотами<br>
+    Евгений <a href="tel:+375445644918">+375 44 564-49-18</a><br>
+    Диана <a href="tel:+375445270790">+375 44 527-07-90</a></p>
 </main>
 
 </div>
@@ -225,10 +231,14 @@ button{font:inherit;cursor:pointer}
 (function () {
   var params = new URLSearchParams(location.search);
   var guest = (params.get('guest') || '').trim();
+  // Билет на нескольких человек: ?guest=Анна,Павел
+  var names = guest.split(',').map(function (n) { return n.trim(); }).filter(Boolean).slice(0, 8);
+  var multi = names.length > 1;
   var $ = function (id) { return document.getElementById(id); };
 
   // имя и номер брони
-  if (guest) $('passenger').textContent = guest;
+  if (names.length) $('passenger').textContent = names.join(', ');
+  if (multi) $('passenger-lbl').textContent = 'Пассажиры';
   var h = 7, s = guest || 'гость';
   for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 9000;
   document.querySelectorAll('[data-booking]').forEach(function (el) { el.textContent = 'ЕД-' + (1000 + h); });
@@ -238,8 +248,8 @@ button{font:inherit;cursor:pointer}
     var b = document.createElement('span'); b.style.width = w + 'px'; $('barcode').appendChild(b);
   });
 
-  // таймер
-  var target = new Date('2027-07-31T16:00:00').getTime();
+  // таймер до трансфера
+  var target = new Date('2027-07-31T15:30:00+03:00').getTime();
   function tick() {
     var d = Math.max(0, target - Date.now());
     $('countdown').textContent = Math.floor(d / 864e5) + ' д · ' + (Math.floor(d / 36e5) % 24) + ' ч · ' + (Math.floor(d / 6e4) % 60) + ' м';
@@ -256,19 +266,85 @@ button{font:inherit;cursor:pointer}
   $('back').addEventListener('click', function () { show('offer'); });
 
   // анкета
-  var answers = {};
-  document.querySelectorAll('.opts').forEach(function (group) {
-    group.addEventListener('click', function (e) {
-      var btn = e.target.closest('.opt'); if (!btn) return;
-      group.querySelectorAll('.opt').forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
-      answers[group.dataset.q] = btn.dataset.v;
+  // Группа кнопок: single — один вариант; multi — несколько, exclusive снимает остальные.
+  function group(box, options, multiple) {
+    var picked = [];
+    options.forEach(function (o) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'opt'; b.textContent = o.label;
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function () {
+        var on = picked.indexOf(o.value) === -1;
+        if (!multiple || o.exclusive) picked = [];
+        else picked = picked.filter(function (v) { return !options.some(function (x) { return x.exclusive && x.value === v; }); });
+        if (on || !multiple) picked.push(o.value);
+        else picked = picked.filter(function (v) { return v !== o.value; });
+        Array.prototype.forEach.call(box.children, function (el, k) {
+          el.setAttribute('aria-pressed', String(picked.indexOf(options[k].value) !== -1));
+        });
+        $('survey-err').textContent = '';
+      });
+      box.appendChild(b);
     });
+    return function () { return picked.slice(); };
+  }
+  function people(none) {
+    return names.map(function (n) { return { value: n, label: n }; })
+      .concat([{ value: 'none', label: none, exclusive: true }]);
+  }
+
+  var getSleep, getTransfer;
+  if (multi) {
+    $('sleep-q').textContent = 'Кому нужно спальное место?';
+    getSleep = group($('sleep'), people('Никому'), true);
+    $('transfer-q').textContent = 'Кто поедет трансфером?';
+    getTransfer = group($('transfer'), people('Доберёмся сами'), true);
+  } else {
+    $('sleep-q').textContent = 'Нужно спальное место?';
+    getSleep = group($('sleep'), [{ value: 'yes', label: 'Да' }, { value: 'no', label: 'Нет' }], false);
+    $('transfer-q').textContent = 'Поедете трансфером?';
+    getTransfer = group($('transfer'), [{ value: 'yes', label: 'Да' }, { value: 'no', label: 'Доберусь сам' }], false);
+  }
+
+  var DRINKS = ['Красное вино', 'Белое вино', 'Игристое', 'Водка', 'Виски', 'Коньяк', 'Джин', 'Ром', 'Пиво']
+    .map(function (d) { return { value: d, label: d }; })
+    .concat([{ value: 'Без алкоголя', label: 'Без алкоголя', exclusive: true }]);
+  var drinkForms = (names.length ? names : ['']).map(function (name, idx) {
+    var wrap = document.createElement('div');
+    wrap.className = multi ? 'q person' : 'q';
+    var title = document.createElement('span');
+    title.id = 'drinks-q-' + idx;
+    title.appendChild(document.createTextNode(multi ? 'Напитки · ' : 'Напитки на борту '));
+    if (multi) { var b = document.createElement('b'); b.textContent = name; title.appendChild(b); title.appendChild(document.createTextNode(' ')); }
+    title.appendChild(document.createTextNode('(можно несколько)'));
+    var box = document.createElement('div');
+    box.className = 'opts wrap';
+    box.setAttribute('aria-labelledby', title.id);
+    var other = document.createElement('input');
+    other.className = 'field'; other.type = 'text'; other.maxLength = 80;
+    other.placeholder = 'Свой вариант';
+    other.setAttribute('aria-label', 'Свой вариант' + (multi ? ', ' + name : ''));
+    other.addEventListener('input', function () { $('survey-err').textContent = ''; });
+    wrap.appendChild(title); wrap.appendChild(box); wrap.appendChild(other);
+    $('drinks').appendChild(wrap);
+    return { name: name, get: group(box, DRINKS, true), other: other };
   });
+
   $('survey').addEventListener('submit', function (e) {
     e.preventDefault();
-    answers.drinkOther = this.drinkOther.value;
-    answers.guest = guest;
-    // TODO: отправка ответов (например, в Google-таблицу)
+    var answers = {
+      guests: names,
+      sleep: getSleep(),
+      transfer: getTransfer(),
+      drinks: drinkForms.map(function (f) { return { name: f.name, picked: f.get(), other: f.other.value.trim() }; })
+    };
+    var missingDrink = answers.drinks.filter(function (d) { return !d.picked.length && !d.other; })[0];
+    var err = !answers.sleep.length ? 'Ответьте про спальное место.'
+      : !answers.transfer.length ? 'Ответьте про трансфер.'
+      : missingDrink ? 'Выберите напитки' + (multi ? ' для: ' + missingDrink.name : '') + ' или напишите свой вариант.'
+      : '';
+    if (err) { $('survey-err').textContent = err; return; }
+    // TODO: отправка answers (серверная часть пока не подключена)
     this.hidden = true; $('done').hidden = false;
   });
 })();
