@@ -2,18 +2,32 @@
  * Анкета гостей «Рейс Навсегда» → Google-таблица.
  * Каждый пассажир — отдельная строка на листе «Ответы».
  * Повторная отправка с того же билета заменяет прежние строки.
- * Итоги считаются формулами на листе «Статистика».
+ * Лист «Статистика» пересчитывается скриптом после каждого ответа
+ * (без формул, поэтому не зависит от языка таблицы) и из меню «Свадьба».
  */
 const SHEET_ANSWERS = 'Ответы';
 const SHEET_STATS = 'Статистика';
 const HEADERS = ['Время', 'Билет', 'Пассажир', 'Ночлег', 'Трансфер', 'Напитки', 'Свой вариант'];
 const DRINKS = ['Красное вино', 'Белое вино', 'Игристое', 'Водка', 'Виски', 'Коньяк', 'Джин', 'Ром', 'Пиво', 'Без алкоголя'];
+const YES = 'да';
+const NO = 'нет';
 const MAX_GUESTS = 8;
 const MAX_ROWS = 2000;
 
 /** Запустите один раз вручную: создаст листы и попросит доступ к таблице. */
 function setup() {
-  ensureSheets_(SpreadsheetApp.getActive());
+  const ss = SpreadsheetApp.getActive();
+  ensureSheets_(ss);
+  refreshStats_(ss);
+}
+
+/** Меню «Свадьба → Обновить статистику» (например, после ручного удаления строк). */
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('Свадьба').addItem('Обновить статистику', 'refreshStats').addToUi();
+}
+
+function refreshStats() {
+  refreshStats_(SpreadsheetApp.getActive());
 }
 
 function doPost(e) {
@@ -27,10 +41,12 @@ function doPost(e) {
     const lock = LockService.getScriptLock();
     lock.waitLock(10000);
     try {
-      const sheet = ensureSheets_(SpreadsheetApp.getActive());
+      const ss = SpreadsheetApp.getActive();
+      const sheet = ensureSheets_(ss);
       if (sheet.getLastRow() > MAX_ROWS) return json_({ ok: false, error: 'full' });
       removeTicket_(sheet, rows[0][1]);
       sheet.getRange(sheet.getLastRow() + 1, 1, rows.length, HEADERS.length).setValues(rows);
+      refreshStats_(ss);
     } finally {
       lock.releaseLock();
     }
@@ -76,13 +92,13 @@ function buildRows_(data) {
 /** Одиночный билет: ['yes'] или ['no']. Групповой: имена или ['none']. */
 function answer_(values, name, multi) {
   if (!multi) {
-    if (values.length === 1 && values[0] === 'yes') return 'да';
-    if (values.length === 1 && values[0] === 'no') return 'нет';
+    if (values.length === 1 && values[0] === 'yes') return YES;
+    if (values.length === 1 && values[0] === 'no') return NO;
     throw new Error('invalid');
   }
-  if (values.length === 1 && values[0] === 'none') return 'нет';
+  if (values.length === 1 && values[0] === 'none') return NO;
   if (!values.length) throw new Error('invalid');
-  return values.indexOf(name) !== -1 ? 'да' : 'нет';
+  return values.indexOf(name) !== -1 ? YES : NO;
 }
 
 function removeTicket_(sheet, ticket) {
@@ -96,7 +112,8 @@ function removeTicket_(sheet, ticket) {
 }
 
 function key_(ticket) {
-  return String(ticket).toLowerCase().split(',').map(function (s) { return s.trim(); }).sort().join('|');
+  return String(ticket).replace(/^'/, '').toLowerCase()
+    .split(',').map(function (s) { return s.trim().replace(/^'/, ''); }).sort().join('|');
 }
 
 function ensureSheets_(ss) {
@@ -105,31 +122,56 @@ function ensureSheets_(ss) {
   if (answers.getLastRow() === 0) {
     answers.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold');
     answers.setFrozenRows(1);
-    answers.getRange('A:A').setNumberFormat('dd.mm.yyyy hh:mm');
+    answers.getRange(2, 1, MAX_ROWS, 1).setNumberFormat('dd.mm.yyyy hh:mm');
   }
-  if (!ss.getSheetByName(SHEET_STATS)) buildStats_(ss.insertSheet(SHEET_STATS));
+  if (!ss.getSheetByName(SHEET_STATS)) ss.insertSheet(SHEET_STATS);
   return answers;
 }
 
-function buildStats_(sheet) {
-  const A = "'" + SHEET_ANSWERS + "'!";
-  const summary = [
+/** Считает итоги по листу «Ответы» и записывает их числами на лист «Статистика». */
+function refreshStats_(ss) {
+  const answers = ss.getSheetByName(SHEET_ANSWERS);
+  const stats = ss.getSheetByName(SHEET_STATS) || ss.insertSheet(SHEET_STATS);
+  const last = answers ? answers.getLastRow() : 0;
+  const rows = last > 1
+    ? answers.getRange(2, 1, last - 1, HEADERS.length).getValues().filter(function (r) { return String(r[2]).trim(); })
+    : [];
+
+  const tickets = new Set(rows.map(function (r) { return key_(r[1]); }));
+  const sleepers = rows.filter(function (r) { return r[3] === YES; }).map(function (r) { return String(r[2]); });
+  const riders = rows.filter(function (r) { return r[4] === YES; }).map(function (r) { return String(r[2]); });
+  const others = rows.filter(function (r) { return String(r[6]).trim(); }).map(function (r) { return r[2] + ': ' + r[6]; });
+  const drinkCounts = DRINKS.map(function (d) {
+    return [d, rows.filter(function (r) { return String(r[5]).split(', ').indexOf(d) !== -1; }).length];
+  });
+
+  const left = [
     ['Сводка', ''],
-    ['Гостей ответило', '=COUNTA(' + A + 'C2:C)'],
-    ['Анкет (билетов)', '=COUNTUNIQUE(' + A + 'B2:B)'],
-    ['Нужен ночлег', '=COUNTIF(' + A + 'D2:D,"да")'],
-    ['Едут трансфером', '=COUNTIF(' + A + 'E2:E,"да")'],
+    ['Гостей ответило', rows.length],
+    ['Анкет (билетов)', tickets.size],
+    ['Нужен ночлег', sleepers.length],
+    ['Едут трансфером', riders.length],
     ['', ''],
     ['Напитки', 'Гостей']
-  ].concat(DRINKS.map(function (d) { return [d, '=COUNTIF(' + A + 'F2:F,"*' + d + '*")']; }));
-  sheet.getRange(1, 1, summary.length, 2).setValues(summary);
-  sheet.getRange(1, 4, 1, 3).setValues([['Нужен ночлег', 'Едут трансфером', 'Свои варианты напитков']]);
-  sheet.getRange('D2').setFormula('=IFERROR(FILTER(' + A + 'C2:C,' + A + 'D2:D="да"),"—")');
-  sheet.getRange('E2').setFormula('=IFERROR(FILTER(' + A + 'C2:C,' + A + 'E2:E="да"),"—")');
-  sheet.getRange('F2').setFormula('=IFERROR(FILTER(' + A + 'C2:C&": "&' + A + 'G2:G,' + A + 'G2:G<>""),"—")');
-  sheet.getRangeList(['A1', 'A7:B7', 'D1:F1']).setFontWeight('bold');
-  sheet.setColumnWidth(1, 170);
-  sheet.setColumnWidths(4, 3, 200);
+  ].concat(drinkCounts).concat([['', ''], ['Обновлено', new Date()]]);
+  const lists = [
+    ['Нужен ночлег'].concat(sleepers),
+    ['Едут трансфером'].concat(riders),
+    ['Свои варианты напитков'].concat(others)
+  ];
+  const height = Math.max(left.length, lists[0].length, lists[1].length, lists[2].length);
+  const grid = [];
+  for (let i = 0; i < height; i++) {
+    const l = left[i] || ['', ''];
+    grid.push([l[0], l[1], '', lists[0][i] || '', lists[1][i] || '', lists[2][i] || '']);
+  }
+
+  stats.clear();
+  stats.getRange(1, 1, grid.length, 6).setValues(grid);
+  stats.getRange(left.length, 2).setNumberFormat('dd.mm.yyyy hh:mm');
+  stats.getRangeList(['A1', 'A7:B7', 'D1:F1']).setFontWeight('bold');
+  stats.setColumnWidth(1, 170);
+  stats.setColumnWidths(4, 3, 220);
 }
 
 function list_(v) {
